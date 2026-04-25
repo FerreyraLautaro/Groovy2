@@ -1,0 +1,4 @@
+discord.py[voice]>=2.3.0
+yt-dlp
+python-dotenv
+PyNaCl
