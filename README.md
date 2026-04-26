@@ -37,7 +37,7 @@ A Discord music bot for private servers. Plays audio from YouTube with queue man
 
 ## Limits
 - Max **2 `!play` / `!search`** commands per minute per user
-- Songs over **7 minutes** are rejected
+- Songs over **8 minutes** are rejected
 - Bot **auto-disconnects** after 5 minutes with no one in the voice channel
 
 ---

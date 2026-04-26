@@ -106,7 +106,7 @@ class GuildPlayer:
         self.voice_client: discord.VoiceClient | None = None
         self.source: discord.PCMVolumeTransformer | None = None
         self.text_channel: discord.TextChannel | None = None
-        self.pending_search: dict[int, list[Song]] = {}
+        self.pending_search: dict[int, list[Song]] = {}  # channel_id -> results
 
         self.shuffle: bool = False
         self.loop_mode: str = "off"   # "off" | "single" | "queue"
@@ -353,7 +353,7 @@ class Music(commands.Cog):
 
         song = songs[0]
 
-        if song.duration and song.duration > 420:
+        if song.duration and song.duration > 480:
             return await msg.edit(
                 content=f"❌ **{song.title}** is too long ({song.duration_str()}). Max 7 minutes."
             )
@@ -385,7 +385,7 @@ class Music(commands.Cog):
 
         song = songs[0]
 
-        if song.duration and song.duration > 420:
+        if song.duration and song.duration > 480:
             return await msg.edit(
                 content=f"❌ **{song.title}** is too long ({song.duration_str()}). Max 7 minutes."
             )
@@ -411,7 +411,7 @@ class Music(commands.Cog):
             return await msg.edit(content="❌ No results found.")
 
         player = self.get_player(ctx.guild.id)
-        player.pending_search[ctx.author.id] = songs
+        player.pending_search[ctx.channel.id] = songs
 
         lines = ["**Search Results** — type `1`, `2`, `3` or `4` to select:\n"]
         for i, song in enumerate(songs, 1):
@@ -608,12 +608,12 @@ class Music(commands.Cog):
 
         player = self.get_player(message.guild.id)
 
-        if message.author.id not in player.pending_search:
+        if message.channel.id not in player.pending_search:
             return
         if message.content.strip() not in ("1", "2", "3", "4"):
             return
 
-        songs = player.pending_search.pop(message.author.id)
+        songs = player.pending_search.pop(message.channel.id)
         song = songs[int(message.content.strip()) - 1]
         player.queue.append(song)
 
@@ -647,7 +647,8 @@ class Music(commands.Cog):
                 "`!skip` — Skip current song\n"
                 "`!pause` — Pause / resume\n"
                 "`!stop` — Stop, clear queue, leave voice channel\n"
-                "`!volume <0-100>` — Set volume"
+                "`!volume <0-100>` — Set volume\n"
+                "`!search` — anyone in the channel can type 1-4 to pick"
             ),
             inline=False,
         )
@@ -674,7 +675,7 @@ class Music(commands.Cog):
 
         embed.add_field(
             name="Limits",
-            value="Max 2 `!play`/`!search` per minute per user. Songs over 7 min are rejected.\nBot auto-disconnects after 5 min with no one in the channel.",
+            value="Max 2 `!play`/`!search` per minute per user. Songs over 8 min are rejected.\nBot auto-disconnects after 5 min with no one in the channel.",
             inline=False,
         )
 
